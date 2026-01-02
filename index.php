@@ -159,9 +159,43 @@ function obtenerPiezaEnCasilla($posicion, $partida)
           if ($casillaSeleccionada !== null && !$esSeleccionada) {
             $piezaSeleccionada = obtenerPiezaEnCasilla($casillaSeleccionada, $partida);
             if ($piezaSeleccionada && $piezaSeleccionada->getColor() === $turno) {
-              $movimientos = $piezaSeleccionada->simulaMovimiento($posicion);
+              // Verificar si hay una pieza en el destino
+              $piezaEnDestino = obtenerPiezaEnCasilla($posicion, $partida);
+              $esCaptura = ($piezaEnDestino !== null);
+
+              // Para peones, verificar con el parámetro de captura
+              if ($piezaSeleccionada instanceof Peon) {
+                $movimientos = $piezaSeleccionada->simulaMovimiento($posicion, $esCaptura);
+              } else {
+                $movimientos = $piezaSeleccionada->simulaMovimiento($posicion);
+              }
+
               if (!empty($movimientos)) {
-                $esMovimientoPosible = true;
+                // Verificar que no hay piezas bloqueando (excepto caballo)
+                $bloqueado = false;
+
+                if (!($piezaSeleccionada instanceof Caballo)) {
+                  // Revisar todas las casillas intermedias (no la final)
+                  for ($i = 0; $i < count($movimientos) - 1; $i++) {
+                    if (obtenerPiezaEnCasilla($movimientos[$i], $partida) !== null) {
+                      $bloqueado = true;
+                      break;
+                    }
+                  }
+                }
+
+                // Si no está bloqueado y el destino es válido
+                if (!$bloqueado) {
+                  // Si hay pieza en destino, debe ser enemiga
+                  if ($piezaEnDestino !== null) {
+                    if ($piezaEnDestino->getColor() !== $turno) {
+                      $esMovimientoPosible = true;
+                    }
+                  } else {
+                    // Casilla vacía, movimiento válido
+                    $esMovimientoPosible = true;
+                  }
+                }
               }
             }
           }

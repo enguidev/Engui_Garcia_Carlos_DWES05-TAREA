@@ -51,15 +51,24 @@ class Partida
       return false;
     }
 
-    // 2. Verificar que la pieza puede moverse a ese destino (movimiento legal)
-    $casillasRecorridas = $piezaOrigen->simulaMovimiento($destino);
+    // 2. Verificar si hay una pieza en el destino (para saber si es captura)
+    $piezaDestino = $this->obtenerPiezaEnPosicion($destino);
+    $esCaptura = ($piezaDestino !== null);
+
+    // 3. Verificar que la pieza puede moverse a ese destino
+    // Para peones, debemos indicar si es captura
+    if ($piezaOrigen instanceof Peon) {
+      $casillasRecorridas = $piezaOrigen->simulaMovimiento($destino, $esCaptura);
+    } else {
+      $casillasRecorridas = $piezaOrigen->simulaMovimiento($destino);
+    }
 
     if (empty($casillasRecorridas)) {
       $this->mensaje = "Movimiento inválido para esta pieza";
       return false;
     }
 
-    // 3. Verificar que no hay piezas en las posiciones intermedias (excepto caballo)
+    // 4. Verificar que no hay piezas en las posiciones intermedias (excepto caballo)
     $hayPiezasIntermedias = false;
 
     // Para todas las casillas excepto la última (destino)
@@ -79,9 +88,7 @@ class Partida
       return false;
     }
 
-    // 4. Verificar la casilla de destino
-    $piezaDestino = $this->obtenerPiezaEnPosicion($destino);
-
+    // 5. Verificar la casilla de destino
     if ($piezaDestino !== null) {
       // Hay una pieza en el destino
       if ($piezaDestino->getColor() === $this->turno) {
@@ -102,16 +109,15 @@ class Partida
       }
     }
 
-    // 5. Realizar el movimiento
+    // 6. Realizar el movimiento
     // Para peones, necesitamos indicar si es captura
     if ($piezaOrigen instanceof Peon) {
-      $esCaptura = ($piezaDestino !== null);
       $piezaOrigen->movimiento($destino, $esCaptura);
     } else {
       $piezaOrigen->movimiento($destino);
     }
 
-    // 6. Cambiar el turno
+    // 7. Cambiar el turno
     $this->turno = ($this->turno === 'blancas') ? 'negras' : 'blancas';
     $this->mensaje = "Turno de " . $this->jugadores[$this->turno]->getNombre() .
       " (" . $this->turno . ")";
