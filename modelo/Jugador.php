@@ -30,10 +30,17 @@ class Jugador
     $this->piezas = [];
 
     // Determinar la fila inicial según el color
-    $filaPiezasMayores = ($color === "blancas") ? 1 : 8;
-    $filaPeones = ($color === "blancas") ? 2 : 7;
+    // Blancas: piezas mayores en fila 1, peones en fila 2
+    // Negras: piezas mayores en fila 8, peones en fila 7
+    if ($color === "blancas") {
+      $filaPiezasMayores = 1;
+      $filaPeones = 2;
+    } else {
+      $filaPiezasMayores = 8;
+      $filaPeones = 7;
+    }
 
-    // Crear las piezas mayores (fila 1 para blancas, fila 8 para negras)
+    // Crear las piezas mayores
     $this->piezas[] = new Torre("A" . $filaPiezasMayores, $color);    // Torre izquierda
     $this->piezas[] = new Caballo("B" . $filaPiezasMayores, $color);  // Caballo izquierdo
     $this->piezas[] = new Alfil("C" . $filaPiezasMayores, $color);    // Alfil izquierdo
@@ -43,7 +50,7 @@ class Jugador
     $this->piezas[] = new Caballo("G" . $filaPiezasMayores, $color);  // Caballo derecho
     $this->piezas[] = new Torre("H" . $filaPiezasMayores, $color);    // Torre derecha
 
-    // Crear los 8 peones (fila 2 para blancas, fila 7 para negras)
+    // Crear los 8 peones
     $columnas = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
     foreach ($columnas as $columna) {
       $this->piezas[] = new Peon($columna . $filaPeones, $color);
